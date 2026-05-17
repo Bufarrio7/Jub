@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#1a0a3c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jubilación" />
+  <meta name="description" content="Cuenta atrás para la jubilación" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Cuenta Atrás — Jubilación</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #f6d860;
+      --gold-dim: rgba(246,216,96,0.15);
+      --purple: #c9a0ff;
+      --blue: #7fdbff;
+      --pink: #ff9eb5;
+      --bg: #0f0720;
+      --bg2: #1a0a3c;
+      --card: rgba(255,255,255,0.06);
+      --card-border: rgba(255,255,255,0.1);
+      --text: #f0e6ff;
+      --text-dim: rgba(240,230,255,0.5);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100svh;
+      padding: 2rem 1.25rem;
+      position: relative;
+    }
+
+    /* Fondo estrellado */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      animation: twinkle var(--dur) ease-in-out infinite;
+      opacity: 0;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0; transform: scale(1); }
+      50% { opacity: var(--op); transform: scale(1.4); }
+    }
+
+    /* Orbes de fondo */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb1 { width: 300px; height: 300px; background: rgba(80,30,160,0.4); top: -80px; left: -80px; }
+    .orb2 { width: 250px; height: 250px; background: rgba(30,60,130,0.3); bottom: -60px; right: -60px; }
+    .orb3 { width: 200px; height: 200px; background: rgba(180,60,100,0.2); top: 40%; left: 50%; transform: translateX(-50%); }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    /* Encabezado */
+    .header { text-align: center; }
+    .icon-wrap {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #f6d860, #e8950a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px;
+      margin: 0 auto 1rem;
+      box-shadow: 0 0 40px rgba(246,216,96,0.35), 0 0 80px rgba(246,216,96,0.15);
+      animation: float 3.5s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: .4rem;
+    }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+    }
+    h1 span { color: var(--gold); }
+
+    /* Grid de contadores */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+    .card {
+      background: var(--card);
+      border: 0.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      transition: transform .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 0%, var(--accent,rgba(255,255,255,0.06)), transparent 70%);
+      pointer-events: none;
+    }
+    .card:nth-child(1) { --accent: rgba(246,216,96,0.12); }
+    .card:nth-child(2) { --accent: rgba(201,160,255,0.12); }
+    .card:nth-child(3) { --accent: rgba(127,219,255,0.12); }
+    .card:nth-child(4) { --accent: rgba(255,158,181,0.12); }
+
+    .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1;
+      display: block;
+    }
+    .card:nth-child(1) .num { color: var(--gold); }
+    .card:nth-child(2) .num { color: var(--purple); }
+    .card:nth-child(3) .num { color: var(--blue); }
+    .card:nth-child(4) .num { color: var(--pink); }
+
+    .label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 6px;
+      display: block;
+    }
+
+    /* Fecha objetivo */
+    .fecha-card {
+      background: var(--gold-dim);
+      border: 0.5px solid rgba(246,216,96,0.25);
+      border-radius: 14px;
+      padding: .85rem 1.25rem;
+      text-align: center;
+      width: 100%;
+    }
+    .fecha-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(246,216,96,0.5); }
+    .fecha-valor { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold); margin-top: 2px; }
+
+    /* Barra de progreso */
+    .progress-wrap { width: 100%; }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .bar-bg {
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      height: 5px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7f5af0, var(--gold));
+      transition: width 1.2s ease;
+    }
+    .progress-bot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(240,230,255,0.25);
+      margin-top: 5px;
+    }
+
+    /* Mensaje rotatorio */
+    .mensaje {
+      font-size: 13px;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.7;
+      min-height: 44px;
+      transition: opacity .5s;
+    }
+
+    /* Footer */
+    .footer {
+      font-size: 11px;
+      color: rgba(240,230,255,0.2);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars" id="stars"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="content">
+
+    <div class="header">
+      <div class="icon-wrap">✨</div>
+      <p class="eyebrow">cuenta atrás para la</p>
+      <h1>Feliz <span>Jubilación</span> 🎉</h1>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <span class="num" id="dias">--</span>
+        <span class="label">días</span>
+      </div>
+      <div class="card">
+        <span class="num" id="horas">--</span>
+        <span class="label">horas</span>
+      </div>
+      <div class="card">
+        <span class="num" id="minutos">--</span>
+        <span class="label">minutos</span>
+      </div>
+      <div class="card">
+        <span class="num" id="segundos">--</span>
+        <span class="label">segundos</span>
+      </div>
+    </div>
+
+    <div class="fecha-card">
+      <div class="fecha-label">fecha de jubilación</div>
+      <div class="fecha-valor">10 de enero de 2028</div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span>progreso hacia la libertad</span>
+        <span id="pct">...</span>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="barra" style="width:0%"></div>
+      </div>
+      <div class="progress-bot">
+        <span>hoy</span>
+        <span>¡libertad! 🥂</span>
+      </div>
+    </div>
+
+    <p class="mensaje" id="msg"></p>
+
+    <p class="footer">Hecho con ❤️ para el día más esperado</p>
+
+  </div>
+
+  <script>
+    // Estrellas de fondo
+    const starsEl = document.getElementById('stars');
+    for(let i = 0; i < 80; i++){
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.5 + 1;
+      s.style.cssText = `
+        width:${size}px;height:${size}px;
+        top:${Math.random()*100}%;left:${Math.random()*100}%;
+        --dur:${2+Math.random()*4}s;
+        --op:${0.3+Math.random()*0.6};
+        animation-delay:${Math.random()*5}s;
+      `;
+      starsEl.appendChild(s);
+    }
+
+    const TARGET = new Date('2028-01-10T09:00:00');
+    const START  = new Date('2024-09-01T00:00:00'); // aprox inicio del cómputo
+
+    const frases = [
+      "Cada segundo que pasa es un paso hacia la libertad 🌅",
+      "Pronto, todos los días serán sábados 🥂",
+      "¡El descanso tan merecido está cada vez más cerca! 🌻",
+      "Tu próxima gran aventura te está esperando ✈️",
+      "¡Cuántas mañanas sin despertador te esperan! ☀️",
+      "Los mejores años están por llegar 🌸",
+      "Tiempo para ti, para viajar, para vivir 💫"
+    ];
+    let fi = 0;
+
+    function pad(n){ return String(Math.floor(n)).padStart(2,'0'); }
+
+    function update(){
+      const now  = new Date();
+      const diff = TARGET - now;
+
+      if(diff <= 0){
+        ['dias','horas','minutos','segundos'].forEach(id => document.getElementById(id).textContent = '🎉');
+        document.getElementById('msg').textContent = '¡Feliz jubilación! ¡Lo has conseguido! 🎊';
+        document.getElementById('barra').style.width = '100%';
+        document.getElementById('pct').textContent = '100%';
+        return;
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000)  / 60000);
+      const s = Math.floor((diff % 60000)    / 1000);
+
+      document.getElementById('dias').textContent    = d;
+      document.getElementById('horas').textContent   = pad(h);
+      document.getElementById('minutos').textContent = pad(m);
+      document.getElementById('segundos').textContent= pad(s);
+
+      const total   = TARGET - START;
+      const elapsed = now - START;
+      const pct     = Math.max(0, Math.min(100, (elapsed / total) * 100));
+      document.getElementById('pct').textContent    = pct.toFixed(1) + '%';
+      document.getElementById('barra').style.width  = pct + '%';
+    }
+
+    function rotateFrase(){
+      const el = document.getElementById('msg');
+      el.style.opacity = 0;
+      setTimeout(() => {
+        el.textContent = frases[fi % frases.length];
+        el.style.opacity = 1;
+        fi++;
+      }, 500);
+    }
+
+    update();
+    rotateFrase();
+    setInterval(update, 1000);
+    setInterval(rotateFrase, 5000);
+  </script>
+</body>
+</html>
